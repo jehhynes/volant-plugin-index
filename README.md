@@ -8,7 +8,7 @@
 
 **Scans.** Volant Code requires a verifiable automated scan record before offering a listed release. The author runs and pays for the scan. Automated scans miss malicious code; a scan record is not a review.
 
-**Plugins run with your access.** A plugin's server code runs with your account's access on your computer. Install only what you are prepared to trust.
+**Plugins run with your access.** A plugin's server code runs with your account's access on your computer, and its page code runs in Volant Code's page on every device you use. Install only what you are prepared to trust.
 
 **Reporting.** Use "Report a plugin" to share what you found. Reports are public and unverified, and the maintainer does not check them. For confirmed malware, also report the repository to GitHub, which removes malware under its Acceptable Use Policies.
 
@@ -17,7 +17,7 @@
 | File | What it holds |
 |---|---|
 | [plugins.json](plugins.json) | The entries, merged by hand, in order by name. Volant Code lists a plugin when an entry holds its repository's `repoId`. |
-| [status.json](status.json) | Generated hourly: each entry's availability and its repository's current owner. Display only. |
+| [status.json](status.json) | Generated hourly: each entry's availability, its repository's current owner, latest release and license. Display only. |
 | [reports.json](reports.json) | Generated: each entry's open reports, one per account at least 30 days old, with a link to them. |
 | [schema/plugins.schema.json](schema/plugins.schema.json) | The entry schema. |
 

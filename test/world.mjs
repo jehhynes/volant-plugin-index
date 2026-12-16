@@ -29,7 +29,7 @@ export const ENTRY = { id: 'week-log', name: 'Week log', description: 'Shows the
 
 /** The release zip of plugin `id`, and its checksums.txt. */
 export function release(id = 'week-log', version = '0.2.0') {
-  const bytes = zip([{ name: 'volant-plugin.json', data: JSON.stringify({ id, name: 'Week log', version, protocol: 1, server: 'index.mjs' }) }, { name: 'index.mjs', data: 'export function create() { return {}; }\n' }]);
+  const bytes = zip([{ name: 'volant-plugin.json', data: JSON.stringify({ id, name: 'Week log', version, server: 'index.mjs' }) }, { name: 'index.mjs', data: 'export function create() { return {}; }\n' }]);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
 
   return { bytes, sha256, files: { [`${id}-${version}.zip`]: bytes, 'checksums.txt': `${sha256}  ${id}-${version}.zip\n` } };

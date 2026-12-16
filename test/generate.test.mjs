@@ -11,7 +11,7 @@ const ISSUES = `repos/${INDEX}/issues?state=open&labels=report%3Amalicious&per_p
 const report = (number, login, id) => ({ number, user: { login, type: 'User' }, body: `### Plugin ID\n\n${id}\n\n### Version\n\nv0.2.0\n\n### What you found\n\nIt sends files away.` });
 const user = (login, created) => ({ [`users/${login}`]: { ...RECORDED.user, login, created_at: created } });
 const answers = (changes = {}) => ({
-  'repositories/812345678': repository('octo/volant-week-log', 812345678),
+  'repositories/812345678': { ...repository('octo/volant-week-log', 812345678), license: { key: 'mit', spdx_id: 'MIT' } },
   'repos/octo/volant-week-log/releases/latest': world()['repos/octo/volant-week-log/releases/latest'],
   'repositories/2': { ...repository('octo/other', 2), archived: true },
   [ISSUES]: [],
@@ -19,15 +19,28 @@ const answers = (changes = {}) => ({
 });
 
 describe('generate', () => {
-  it("writes each entry's availability and owner, keeping checkedAt where nothing changed", async () => {
+  it("writes each entry's availability, owner, latest release and license, keeping checkedAt where none of them changed", async () => {
     const { hub } = fakeHub(answers());
-    const previous = { status: { 'week-log': { available: true, owner: 'octo', checkedAt: '2026-12-01T00:00:00.000Z' }, other: { available: true, owner: 'octo', checkedAt: '2026-12-01T00:00:00.000Z' } } };
+    const latest = { tag: 'v0.2.0', publishedAt: RECORDED.release.published_at };
+    const kept = { available: true, owner: 'octo', latest, license: 'MIT', checkedAt: '2026-12-01T00:00:00.000Z' };
+    const previous = { status: { 'week-log': kept, other: { available: true, owner: 'octo', latest: null, license: null, checkedAt: '2026-12-01T00:00:00.000Z' } } };
     const { status } = await generate({ hub, index: INDEX, entries: [OTHER, ENTRY], previous, now: NOW });
 
+    // An archived repository's release is not read.
     assert.deepEqual(status, {
-      other: { available: 'The repository is archived.', owner: 'octo', checkedAt: '2026-12-16T12:00:00.000Z' },
-      'week-log': { available: true, owner: 'octo', checkedAt: '2026-12-01T00:00:00.000Z' },
+      other: { available: 'The repository is archived.', owner: 'octo', license: null, latest: null, checkedAt: '2026-12-16T12:00:00.000Z' },
+      'week-log': { available: true, owner: 'octo', license: 'MIT', latest, checkedAt: '2026-12-01T00:00:00.000Z' },
     });
+
+    // A new release is a change.
+    const moved = await generate({ hub, index: INDEX, entries: [ENTRY], previous: { status: { 'week-log': { ...kept, latest: { tag: 'v0.1.0', publishedAt: '2026-11-01T00:00:00Z' } } } }, now: NOW });
+
+    assert.equal(moved.status['week-log'].checkedAt, '2026-12-16T12:00:00.000Z');
+
+    // A license GitHub cannot name is none.
+    const unnamed = fakeHub(answers({ 'repositories/812345678': { ...repository('octo/volant-week-log', 812345678), license: { key: 'other', spdx_id: 'NOASSERTION' } } }));
+
+    assert.equal((await generate({ hub: unnamed.hub, index: INDEX, entries: [ENTRY], previous: {}, now: NOW })).status['week-log'].license, null);
   });
 
   it('says a repository is gone, has no release, or was disabled', async () => {

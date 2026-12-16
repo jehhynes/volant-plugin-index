@@ -1,4 +1,4 @@
-// generate.yml's run: writes status.json (each entry's availability and current owner) and reports.json (each entry's open, unverified
+// generate.yml's run: writes status.json (each entry's availability, current owner, latest release and license) and reports.json (each entry's open, unverified
 // reports), and nothing else. Volant Code reads them for display only; listing is plugins.json's repoId alone.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,30 +11,37 @@ export const REPORT_LABEL = 'report:malicious';
 /** A report counts only from an account at least this old. */
 const MIN_AGE_MS = 30 * 24 * 60 * 60_000;
 
-/** Entry `entry`'s availability: true, or why Volant Code shows it unavailable; and its repository's current owner. */
+/**
+ * Entry `entry`'s availability: true, or why Volant Code shows it unavailable; its repository's current owner and license (SPDX ID), and its
+ * latest release's tag and publication time, null where it is not read. All are for display; listing is plugins.json's repoId alone.
+ */
 async function statusOf(hub, entry) {
   let repo;
 
   try {
     repo = await hub.api(`repositories/${entry.repoId}`);
   } catch (error) {
-    if (error.notFound) return { available: 'The repository is gone or private.', owner: null };
+    if (error.notFound) return { available: 'The repository is gone or private.', owner: null, latest: null, license: null };
     throw error;
   }
 
-  const owner = repo.owner?.login ?? null;
+  // GitHub's NOASSERTION names no license, as Volant Code reads it for an added repository.
+  const spdx = repo.license?.spdx_id;
+  const known = { owner: repo.owner?.login ?? null, license: typeof spdx === 'string' && spdx !== 'NOASSERTION' ? spdx : null };
 
-  if (repo.disabled) return { available: 'GitHub disabled the repository.', owner };
-  if (repo.archived) return { available: 'The repository is archived.', owner };
+  if (repo.disabled) return { available: 'GitHub disabled the repository.', ...known, latest: null };
+  if (repo.archived) return { available: 'The repository is archived.', ...known, latest: null };
+
+  let release;
 
   try {
-    await hub.api(`repos/${repo.full_name}/releases/latest`);
+    release = await hub.api(`repos/${repo.full_name}/releases/latest`);
   } catch (error) {
-    if (error.notFound) return { available: 'The repository has no published release.', owner };
+    if (error.notFound) return { available: 'The repository has no published release.', ...known, latest: null };
     throw error;
   }
 
-  return { available: true, owner };
+  return { available: true, ...known, latest: { tag: release.tag_name, publishedAt: release.published_at } };
 }
 
 /** The plugin ID an issue form report names: the text under its "Plugin ID" heading. */
@@ -73,7 +80,8 @@ export async function generate({ hub, index, entries, previous, now }) {
   for (const entry of entries) {
     const found = await statusOf(hub, entry);
     const was = previous.status?.[entry.id];
-    const same = was !== undefined && was.available === found.available && was.owner === found.owner;
+    // Compared by value, so an unchanged entry keeps its checkedAt.
+    const same = was !== undefined && ['available', 'owner', 'latest', 'license'].every((key) => JSON.stringify(was[key] ?? null) === JSON.stringify(found[key]));
 
     status[entry.id] = { ...found, checkedAt: same ? was.checkedAt : new Date(now).toISOString() };
   }

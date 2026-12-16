@@ -1,4 +1,4 @@
-# Writes status.json (availability and current owner per entry) and reports.json (open, unverified reports per entry), and commits them
+# Writes status.json (availability, current owner, latest release and license per entry) and reports.json (open, unverified reports per entry), and commits them
 # when they change. It writes no other file.
 #
 # Actions are pinned by commit.
