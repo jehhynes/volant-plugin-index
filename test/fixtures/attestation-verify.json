@@ -1,0 +1,108 @@
+[
+  {
+    "attestation": {
+      "bundle_url": "",
+      "initiator": ""
+    },
+    "verificationResult": {
+      "mediaType": "application/vnd.dev.sigstore.verificationresult+json;version=0.1",
+      "signature": {
+        "certificate": {
+          "certificateIssuer": "CN=sigstore-intermediate,O=sigstore.dev",
+          "subjectAlternativeName": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+          "issuer": "https://token.actions.githubusercontent.com",
+          "githubWorkflowTrigger": "workflow_dispatch",
+          "githubWorkflowSHA": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+          "githubWorkflowName": "Deployment",
+          "githubWorkflowRepository": "cli/cli",
+          "githubWorkflowRef": "refs/heads/trunk",
+          "buildSignerURI": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+          "buildSignerDigest": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+          "runnerEnvironment": "github-hosted",
+          "sourceRepositoryURI": "https://github.com/cli/cli",
+          "sourceRepositoryDigest": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+          "sourceRepositoryRef": "refs/heads/trunk",
+          "sourceRepositoryIdentifier": "212613049",
+          "sourceRepositoryOwnerURI": "https://github.com/cli",
+          "sourceRepositoryOwnerIdentifier": "59704711",
+          "buildConfigURI": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+          "buildConfigDigest": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+          "buildTrigger": "workflow_dispatch",
+          "runInvocationURI": "https://github.com/cli/cli/actions/runs/48656664694/attempts/1",
+          "sourceRepositoryVisibilityAtSigning": "public"
+        }
+      },
+      "verifiedTimestamps": [
+        {
+          "type": "Tlog",
+          "uri": "https://rekor.sigstore.dev",
+          "timestamp": "2026-12-10T17:11:09-05:00"
+        }
+      ],
+      "verifiedIdentity": {
+        "subjectAlternativeName": {
+          "subjectAlternativeName": "",
+          "regexp": "(?i)^https://github\\.com/cli/cli/"
+        },
+        "issuer": {
+          "issuer": "",
+          "regexp": ".*"
+        }
+      },
+      "statement": {
+        "_type": "https://in-toto.io/Statement/v1",
+        "subject": [
+          {
+            "name": "gh_2.107.0_linux_386.deb",
+            "digest": {
+              "sha256": "ddc0f3b33470c8352d4b78494d928d48b8b49164c8bd23dac5ef3f73936e4194"
+            }
+          },
+          {
+            "name": "gh_2.107.0_linux_386.rpm",
+            "digest": {
+              "sha256": "3029ec897abe66a5914ccec635b0982c247df5f53887a6abcc61a4dcf8c86dbf"
+            }
+          }
+        ],
+        "predicateType": "https://slsa.dev/provenance/v1",
+        "predicate": {
+          "buildDefinition": {
+            "buildType": "https://actions.github.io/buildtypes/workflow/v1",
+            "externalParameters": {
+              "workflow": {
+                "path": ".github/workflows/deployment.yml",
+                "ref": "refs/heads/trunk",
+                "repository": "https://github.com/cli/cli"
+              }
+            },
+            "internalParameters": {
+              "github": {
+                "event_name": "workflow_dispatch",
+                "repository_id": "212613049",
+                "repository_owner_id": "59704711",
+                "runner_environment": "github-hosted"
+              }
+            },
+            "resolvedDependencies": [
+              {
+                "digest": {
+                  "gitCommit": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c"
+                },
+                "uri": "git+https://github.com/cli/cli@refs/heads/trunk"
+              }
+            ]
+          },
+          "runDetails": {
+            "builder": {
+              "id": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk"
+            },
+            "metadata": {
+              "invocationId": "https://github.com/cli/cli/actions/runs/48656664694/attempts/1"
+            }
+          }
+        }
+      }
+    }
+  }
+]

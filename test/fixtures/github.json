@@ -1,0 +1,125 @@
+{
+  "repository": {
+    "id": 1296269,
+    "name": "Hello-World",
+    "full_name": "octocat/Hello-World",
+    "private": false,
+    "owner": {
+      "login": "octocat",
+      "id": 583231,
+      "type": "User",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/octocat/Hello-World",
+    "description": "My first repository on GitHub!",
+    "fork": false,
+    "archived": false,
+    "disabled": false,
+    "default_branch": "master"
+  },
+  "user": {
+    "login": "octocat",
+    "id": 583231,
+    "type": "User",
+    "created_at": "2011-01-25T18:44:36Z"
+  },
+  "pull": {
+    "url": "https://api.github.com/repos/octocat/Hello-World/pulls/1",
+    "id": 140900,
+    "number": 1,
+    "state": "closed",
+    "title": "Edited README via GitHub",
+    "created_at": "2011-05-09T19:10:00Z",
+    "user": {
+      "login": "octo",
+      "id": 583232,
+      "type": "User"
+    },
+    "head": {
+      "label": "octo:patch-1",
+      "ref": "patch-1",
+      "sha": "7044a8a032e85b6ab611033b2ac8af7ce85805b2"
+    },
+    "base": {
+      "label": "octocat:master",
+      "ref": "master",
+      "sha": "553c2077f0edc3d5dc5d17262f6aa498e69d6f8e"
+    }
+  },
+  "files": [
+    {
+      "sha": "719be62e9382eaed6b25ec98d8190e141ce329eb",
+      "filename": "README",
+      "status": "modified",
+      "additions": 6,
+      "deletions": 1,
+      "changes": 7
+    }
+  ],
+  "ref": {
+    "ref": "refs/heads/master",
+    "node_id": "MDM6UmVmMTI5NjI2OTpyZWZzL2hlYWRzL21hc3Rlcg==",
+    "url": "https://api.github.com/repos/octocat/Hello-World/git/refs/heads/master",
+    "object": {
+      "sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "type": "commit",
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"
+    }
+  },
+  "compare": {
+    "url": "https://api.github.com/repos/octocat/Hello-World/compare/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d...b3cbd5bbd7e81436d2eee04537ea2b4c0cad4cdf",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1
+  },
+  "search": {
+    "total_count": 2,
+    "incomplete_results": false
+  },
+  "permission": {
+    "permission": "admin",
+    "role_name": "admin",
+    "user": {
+      "login": "jehhynes",
+      "id": 8271114,
+      "type": "User"
+    }
+  },
+  "release": {
+    "url": "https://api.github.com/repos/cli/cli/releases/477394049",
+    "html_url": "https://github.com/cli/cli/releases/tag/v2.107.0",
+    "id": 477394049,
+    "tag_name": "v2.107.0",
+    "target_commitish": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+    "name": "GitHub CLI 2.107.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-10T17:45:27Z",
+    "published_at": "2026-12-10T22:12:56Z",
+    "assets": [
+      {
+        "name": "gh_2.107.0_checksums.txt",
+        "size": 1971,
+        "content_type": "text/plain; charset=utf-8",
+        "state": "uploaded"
+      },
+      {
+        "name": "gh_2.107.0_linux_386.deb",
+        "size": 14333798,
+        "content_type": "application/x-debian-package",
+        "state": "uploaded"
+      }
+    ]
+  },
+  "tagRef": {
+    "ref": "refs/tags/v2.107.0",
+    "node_id": "MDM6UmVmMjEyNjEzMDQ5OnJlZnMvdGFncy92Mi4xMDcuMA==",
+    "url": "https://api.github.com/repos/cli/cli/git/refs/tags/v2.107.0",
+    "object": {
+      "sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/cli/cli/git/commits/402901daf95f1035868ff9b3ca73ed4e5a9c9e5c"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+# Writes status.json (availability and current owner per entry) and reports.json (open, unverified reports per entry), and commits them
+# when they change. It writes no other file.
+#
+# Actions are pinned by commit.
+name: Generate
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  push:
+    branches: [main]
+    paths: [plugins.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+
+      - name: Write status.json and reports.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_REPO: ${{ github.repository }}
+        run: node scripts/generate.mjs
+
+      - name: Commit them where they changed
+        run: |
+          git add status.json reports.json
+          if git diff --cached --quiet; then
+            echo 'Nothing changed.'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(index): generate status.json and reports.json'
+          git push origin HEAD:main

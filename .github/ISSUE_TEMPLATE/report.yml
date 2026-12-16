@@ -1,0 +1,38 @@
+name: Report a plugin
+description: Share what you found in a listed plugin. Reports are public and unverified.
+title: 'Report: '
+labels: ['report:malicious']
+body:
+  - type: markdown
+    attributes:
+      value: Reports are public and unverified, and the maintainer does not check them. For confirmed malware, also report the repository to GitHub, which removes malware under its Acceptable Use Policies.
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin ID
+      description: The ID in plugins.json, such as week-log.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag, such as v0.2.0.
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: What you found
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: File and line
+      description: Such as index.mjs:812.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Quotes, links or logs that show it.

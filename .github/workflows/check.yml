@@ -1,0 +1,39 @@
+# Checks a pull request to plugins.json and replaces its one comment. It runs on pull_request_target, so it reads the PR's plugins.json
+# through the API as data and never checks out or runs the PR's code; it can comment, and never merges.
+#
+# No `${{ }}` expression appears in a `run:` script; event fields reach the script only through `env`. Actions are pinned by commit.
+name: Check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # The base branch's scripts (pull_request_target's default), never the PR's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+
+      - name: Check the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check.mjs
