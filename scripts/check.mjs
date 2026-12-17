@@ -245,10 +245,14 @@ export async function main(env = process.env, hub = github()) {
 
   await post(hub, index, number, checked.body);
   console.log(checked.body);
+  return checked.body.includes(`**${LABELS.fail}:**`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  main().catch((error) => {
+  main().then((failed) => {
+    // A failing check fails the job too, so the PR's checks do not show green.
+    if (failed) process.exitCode = 1;
+  }, (error) => {
     console.error(error.message);
     process.exitCode = 1;
   });

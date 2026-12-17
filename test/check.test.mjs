@@ -186,11 +186,12 @@ describe('post', () => {
 });
 
 describe('main', () => {
-  it("posts the check for a pull_request_target run, and does nothing for a /recheck without write permission", async () => {
+  it("posts the check for a pull_request_target run, answering whether a line fails, and does nothing for a /recheck without write permission", async () => {
     const checked = fakeHub(world());
 
-    await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', HEAD_SHA: HEAD, RUNNER_TEMP: scratch() }, checked.hub);
+    assert.equal(await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', HEAD_SHA: HEAD, RUNNER_TEMP: scratch() }, checked.hub), false);
     assert.equal(checked.sent.length, 1);
+    assert.equal(await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', HEAD_SHA: HEAD, RUNNER_TEMP: scratch() }, fakeHub(world(by('mallory'))).hub), true);
     assert.match(checked.sent[0].body.body, /### Adds `week-log`/);
 
     const refused = fakeHub({ ...world(), [`repos/${INDEX}/collaborators/mallory/permission`]: { ...RECORDED.permission, role_name: 'read' } });

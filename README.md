@@ -50,7 +50,7 @@
      "license": "MIT", "tags": ["view"] }
    ```
 
-The check bot comments on the pull request with its mechanical checks: the schema; that `repoId` is `repository`; that you own the repository (an organisation's repository is left to the maintainer, since GitHub does not show its admins to the bot); that the latest release meets the archive rules with the manifest's `id`; and that its scan record verifies against the live scan version policy. It also lists the account's age and earlier closed pull requests. Changing `repository` or `repoId` is a transfer and needs you to own both. Anyone may propose removing an entry; a removal by someone other than its owner is the maintainer's call.
+The check bot comments on the pull request with its mechanical checks, and its job fails when any check fails: the schema; that `repoId` is `repository`; that you own the repository (an organisation's repository is left to the maintainer, since GitHub does not show its admins to the bot); that the latest release meets the archive rules with the manifest's `id`; and that its scan record verifies against the live scan version policy. It also lists the account's age and earlier closed pull requests. Changing `repository` or `repoId` is a transfer and needs you to own both. Anyone may propose removing an entry; a removal by someone other than its owner is the maintainer's call.
 
 ## Maintaining
 
