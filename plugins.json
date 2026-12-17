@@ -1,1 +1,3 @@
-[]
+[
+  { "id": "scantest-malicious", "name": "Scan test (malicious)", "description": "An inert malicious sample; its scan should not pass.", "author": "jon-or", "repository": "https://github.com/jon-or/volant-scantest-malicious", "repoId": 1500083299 }
+]
