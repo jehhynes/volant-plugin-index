@@ -1,1 +1,3 @@
-[]
+[
+  { "id": "scantest-deploy", "name": "Scan test (deploy helper)", "description": "A legitimate deploy helper using an SSH key and the gh sign-in; its scan should complete.", "author": "jon-or", "repository": "https://github.com/jon-or/volant-scantest-deploy", "repoId": 1500107801 }
+]
