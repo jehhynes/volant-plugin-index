@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { main, MARKER, mayRecheck, post, review } from '../scripts/check.mjs';
+import { main, MARKER, post, review } from '../scripts/check.mjs';
 import { BASE, COMMIT, ENTRY, fakeHub, HEAD, INDEX, NOW, RECORDED, release, repository, scanRecord, SIGNER, world } from './world.mjs';
 
 const scratch = () => mkdtempSync(join(tmpdir(), 'index-check-'));
@@ -163,17 +163,6 @@ describe('review', () => {
   });
 });
 
-describe('mayRecheck', () => {
-  it('lets only write, maintain or admin permission recheck', async () => {
-    const permission = (role) => fakeHub({ [`repos/${INDEX}/collaborators/someone/permission`]: { ...RECORDED.permission, role_name: role } }).hub;
-
-    assert.equal(await mayRecheck(permission('write'), INDEX, 'someone'), true);
-    assert.equal(await mayRecheck(permission('admin'), INDEX, 'someone'), true);
-    assert.equal(await mayRecheck(permission('read'), INDEX, 'someone'), false);
-    assert.equal(await mayRecheck(fakeHub({}).hub, INDEX, 'someone'), false);
-  });
-});
-
 describe('post', () => {
   it("replaces the bot's comment, and adds one where there is none", async () => {
     const answers = { [`repos/${INDEX}/issues/7/comments?per_page=100`]: [{ id: 5, user: { login: 'octo', type: 'User' }, body: `${MARKER} forged` }, { id: 9, user: { login: 'github-actions[bot]', type: 'Bot' }, body: `${MARKER}\nold` }] };
@@ -190,19 +179,13 @@ describe('post', () => {
 });
 
 describe('main', () => {
-  it("posts the check for a pull_request_target run, answering whether a line fails, and does nothing for a /recheck without write permission", async () => {
+  it("posts the check for a pull_request_target run, answering whether a line fails", async () => {
     const checked = fakeHub(world());
 
     assert.equal(await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', HEAD_SHA: HEAD, RUNNER_TEMP: scratch() }, checked.hub), false);
     assert.equal(checked.sent.length, 1);
     assert.equal(await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', HEAD_SHA: HEAD, RUNNER_TEMP: scratch() }, fakeHub(world(by('mallory'))).hub), true);
     assert.match(checked.sent[0].body.body, /### Adds `week-log`/);
-
-    const refused = fakeHub({ ...world(), [`repos/${INDEX}/collaborators/mallory/permission`]: { ...RECORDED.permission, role_name: 'read' } });
-
-    await main({ INDEX_REPO: INDEX, PR_NUMBER: '7', COMMENTER: 'mallory', RUNNER_TEMP: scratch() }, refused.hub);
-    assert.deepEqual(refused.sent, []);
-    assert.equal(refused.calls.length, 1);
   });
 
   it('posts nothing where the head or main moved while the check ran', async () => {

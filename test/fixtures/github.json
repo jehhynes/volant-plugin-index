@@ -77,15 +77,6 @@
     "total_count": 2,
     "incomplete_results": false
   },
-  "permission": {
-    "permission": "admin",
-    "role_name": "admin",
-    "user": {
-      "login": "jehhynes",
-      "id": 8271114,
-      "type": "User"
-    }
-  },
   "release": {
     "url": "https://api.github.com/repos/cli/cli/releases/477394049",
     "html_url": "https://github.com/cli/cli/releases/tag/v2.107.0",

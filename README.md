@@ -54,7 +54,7 @@ The check bot comments on the pull request with its mechanical checks, and its j
 
 ## Maintaining
 
-- The bot never merges. Before merging, comment `/recheck` if `main`, the head or the plugin's latest release changed since the check time on the comment; only an account with write permission here can.
+- The bot never merges. It checks a PR as it opens or its branch changes; to check it again after `main` or the plugin's latest release changed, close and reopen it.
 - The `report:malicious` label must exist for the report form to apply it; `generate.yml` counts open issues with it.
 - [lib/archive.mjs](lib/archive.mjs) is a copy of Volant Code's [tools/plugin-scan/lib/archive.mjs](https://github.com/jehhynes/volant-code/blob/main/tools/plugin-scan/lib/archive.mjs), and [lib/verify.mjs](lib/verify.mjs) follows its `packages/server/src/plugins/scans.ts`. Copy them again when those change.
 - `npm test` runs the bot scripts' tests on recorded GitHub answers; nothing calls GitHub.

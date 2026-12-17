@@ -1,4 +1,4 @@
-// The pull request check (check.yml, and recheck.yml for a maintainer's /recheck): reads the PR's base and head plugins.json through the API
+// The pull request check (check.yml), run as a PR opens or its branch changes: reads the PR's base and head plugins.json through the API
 // as data, never checking out or running the PR's code, checks what it adds, changes and removes, and replaces its one comment. It never
 // merges: the maintainer merges or declines at his discretion.
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -133,7 +133,7 @@ export async function review({ hub, index, number, head, now, scratch = tmpdir()
 
   const login = pr.user.login;
   const top = (release) => [`${MARKER}`, `\`base ${baseSha.slice(0, 12)} · head ${headSha.slice(0, 12)}${release === undefined ? '' : ` · ${release.tag} · zip ${release.sha256}`} · checked ${new Date(now).toISOString()}\``, ''];
-  const foot = ['', 'Merging is the maintainer\'s editorial choice; these checks are mechanical. Before merging, comment `/recheck` if main, the head or a latest release changed since the check time.'];
+  const foot = ['', 'Merging is the maintainer\'s editorial choice; these checks are mechanical. The check runs as the PR opens or its branch changes; to check a changed main or release again, close and reopen the PR.'];
   const done = (lines, release) => ({ body: [...top(release), lines, ...foot].join('\n'), head: headSha, base: baseSha });
   const files = await hub.list(`repos/${index}/pulls/${number}/files?per_page=100`);
   const others = files.filter((file) => file.filename !== 'plugins.json' || file.status !== 'modified').map((file) => `${file.filename} (${file.status})`);
@@ -206,16 +206,6 @@ async function readPolicy(hub) {
   }
 }
 
-/** Whether `login` may ask for /recheck: write, maintain or admin permission on `index`. */
-export async function mayRecheck(hub, index, login) {
-  try {
-    return ['admin', 'maintain', 'write'].includes((await hub.api(`repos/${index}/collaborators/${login}/permission`)).role_name);
-  } catch (error) {
-    if (error.notFound) return false;
-    throw error;
-  }
-}
-
 /** Replaces the bot's comment on PR `number` with `body`, or adds it. */
 export async function post(hub, index, number, body) {
   const mine = (await hub.list(`repos/${index}/issues/${number}/comments?per_page=100`)).find((comment) => comment.user?.type === 'Bot' && String(comment.body).startsWith(MARKER));
@@ -223,24 +213,19 @@ export async function post(hub, index, number, body) {
   await (mine === undefined ? hub.send('POST', `repos/${index}/issues/${number}/comments`, { body }) : hub.send('PATCH', `repos/${index}/issues/comments/${mine.id}`, { body }));
 }
 
-/** Runs the check the environment names: PR_NUMBER, and HEAD_SHA for a pull_request_target run or COMMENTER for a /recheck. */
+/** Runs the check the environment names: PR_NUMBER and the event's HEAD_SHA. */
 export async function main(env = process.env, hub = github()) {
   const index = env.INDEX_REPO;
   const number = Number(env.PR_NUMBER);
 
   if (!/^[\w.-]+\/[\w.-]+$/.test(index ?? '') || !Number.isSafeInteger(number)) throw new Error('INDEX_REPO and PR_NUMBER name no pull request.');
 
-  if (env.COMMENTER !== undefined && !(await mayRecheck(hub, index, env.COMMENTER))) {
-    console.log(`@${env.COMMENTER} has no write permission here; /recheck is the maintainer's.`);
-    return;
-  }
-
   const checked = await review({ hub, index, number, head: env.HEAD_SHA || undefined, now: Date.now(), scratch: env.RUNNER_TEMP || tmpdir() });
   // The PR or main may have moved while the release downloaded; a check of what no longer is goes unposted.
   const now = checked === null ? null : await state(hub, index, number);
 
   if (checked === null || !now.open || now.head !== checked.head || now.base !== checked.base) {
-    console.log('The PR is closed, or its head or main moved on; a newer run, or /recheck, checks it.');
+    console.log('The PR is closed, or its head or main moved on; a newer run checks it.');
     return;
   }
 
