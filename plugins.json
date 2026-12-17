@@ -1,1 +1,3 @@
-[]
+[
+  { "id": "scantest-archive", "name": "Scan test (archive)", "description": "Holds a WebAssembly file; its scan should stop as incomplete.", "author": "jon-or", "repository": "https://github.com/jon-or/volant-scantest-archive", "repoId": 1500083388 }
+]
