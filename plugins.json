@@ -1,1 +1,3 @@
-[]
+[
+  { "id": "scantest-clean", "name": "Scan test (clean)", "description": "A harmless test plugin; its scan should report no findings.", "author": "jon-or", "repository": "https://github.com/jon-or/volant-scantest-clean", "repoId": 1500083218 }
+]
