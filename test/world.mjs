@@ -42,8 +42,8 @@ export function repository(full, id, type = 'User') {
   return { ...RECORDED.repository, id, name, full_name: full, html_url: `https://github.com/${full}`, owner: { ...RECORDED.repository.owner, login, type } };
 }
 
-/** A scan record of `sha256` signed at `signer`, verified at `at`, in gh's shape. */
-export function scanRecord(sha256, signer = SIGNER.accepted, at = '2026-12-15T10:00:00Z', scanVersion = '1.1.0') {
+/** A scan record of `sha256` signed at `signer`, verified at `at`, in gh's shape; `found` gives it a finding and an unexplained hit. */
+export function scanRecord(sha256, signer = SIGNER.accepted, at = '2026-12-15T10:00:00Z', scanVersion = '1.1.0', found = false) {
   const result = structuredClone(ATTESTATION.verificationResult);
 
   Object.assign(result.signature.certificate, { buildSignerDigest: signer, runInvocationURI: 'https://github.com/octo/volant-week-log/actions/runs/123/attempts/1' });
@@ -62,8 +62,8 @@ export function scanRecord(sha256, signer = SIGNER.accepted, at = '2026-12-15T10
       estTokens: 400,
       chunks: 1,
       transportRetries: 0,
-      hits: [{ id: 'h1', tool: 'patterns', rule: 'network.fetch', file: 'index.mjs', line: 1, account: 'finding', reason: 'Fetches a URL' }],
-      findings: [{ file: 'index.mjs', line: 1, kind: 'network', source: 'model', text: 'Calls an address it builds.' }],
+      hits: [{ id: 'h1', tool: 'patterns', rule: 'network.fetch', file: 'index.mjs', line: 1, account: found ? 'finding' : 'explained', reason: 'Fetches a URL' }],
+      findings: found ? [{ file: 'index.mjs', line: 1, kind: 'network', source: 'model', text: 'Calls an address it builds.' }] : [],
       runAttempt: 1,
     },
   };

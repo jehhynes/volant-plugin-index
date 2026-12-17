@@ -27,7 +27,7 @@ describe('review', () => {
     assert.match(body, /\*\*Pass:\*\* repoId 812345678 is https:\/\/github\.com\/octo\/volant-week-log\./);
     assert.match(body, /\*\*Pass:\*\* Authority: @octo owns octo\/volant-week-log\./);
     assert.ok(body.includes(`**Pass:** Release v0.2.0 at ${COMMIT.slice(0, 12)}: checksums, archive rules and manifest ID.`));
-    assert.match(body, /\*\*Pass:\*\* Scan 1\.1\.0 via anthropic, model claude-opus-5-5: 1 finding, 1 unexplained hit, not read: icon\.png\. \[Run\]\(https:\/\/github\.com\/octo\/volant-week-log\/actions\/runs\/123\/attempts\/1\)/);
+    assert.match(body, /\*\*Pass:\*\* Scan 1\.1\.0 via anthropic, model claude-opus-5-5: 0 findings, 0 unexplained hits, not read: icon\.png\. \[Run\]\(https:\/\/github\.com\/octo\/volant-week-log\/actions\/runs\/123\/attempts\/1\)/);
     assert.match(body, /@octo's account is 2557 days old\./);
     assert.match(body, /Closed PRs here naming week-log: 0\./);
     assert.doesNotMatch(body, /Fails/);
@@ -152,7 +152,11 @@ describe('review', () => {
     assert.match(noPolicy.body, /\*\*Fails:\*\* Scan: The scan version policy was not read: GitHub answered/);
   });
 
-  it('fails a scan record of another zip', async () => {
+  it('fails a scan record with a finding or an unexplained hit, and one of another zip', async () => {
+    const found = await run(world({ attestation: { code: 0, stdout: JSON.stringify([scanRecord(release().sha256, undefined, undefined, undefined, true)]), stderr: '' } }));
+
+    assert.match(found.body, /\*\*Fails:\*\* Scan 1\.1\.0 via anthropic, model claude-opus-5-5: 1 finding, 1 unexplained hit, not read: icon\.png\./);
+
     const { body } = await run(world({ attestation: { code: 0, stdout: JSON.stringify([scanRecord('9'.repeat(64))]), stderr: '' } }));
 
     assert.match(body, /No valid scan record found for this zip\. gh said: gh returned a record of v0\.2\.0 at a1a1a1a1a1a1 with zip 999999999999\./);

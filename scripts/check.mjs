@@ -93,7 +93,8 @@ async function addedOrChanged(hub, entry, before, login, policy, scratch) {
     } else {
       const { version, route, model, findings, unexplained, notRead, runUrl } = verified.scan;
 
-      lines.push(pass(`Scan ${version} via ${route}, model ${model}: ${count(findings, 'finding')}, ${count(unexplained, 'unexplained hit')}, ${notRead.length === 0 ? 'every file read' : `not read: ${notRead.join(', ')}`}. [Run](${runUrl})`));
+      // A finding or an unexplained hit fails the check: the maintainer reads it before choosing to list.
+      lines.push((findings > 0 || unexplained > 0 ? fail : pass)(`Scan ${version} via ${route}, model ${model}: ${count(findings, 'finding')}, ${count(unexplained, 'unexplained hit')}, ${notRead.length === 0 ? 'every file read' : `not read: ${notRead.join(', ')}`}. [Run](${runUrl})`));
     }
   }
 
